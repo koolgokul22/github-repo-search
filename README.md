@@ -1,27 +1,53 @@
-# GithubRepoSearch
+# GitHub Repo Search
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 14.0.2.
+**An Angular app that searches GitHub repositories as you type, sorted by stars, using RxJS to debounce input and cancel stale requests.**
 
-## Development server
+![Angular](https://img.shields.io/badge/Angular_14-DD0031?logo=angular&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![RxJS](https://img.shields.io/badge/RxJS-B7178C?logo=reactivex&logoColor=white)
+![Angular Material](https://img.shields.io/badge/Angular_Material-3F51B5?logo=angular&logoColor=white)
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+<!-- Add a screenshot here once you have one, e.g. ![GitHub Repo Search](docs/screenshot.png) -->
 
-## Code scaffolding
+## Features
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+- Live search against the GitHub Search API, results sorted by stars
+- Shows each repository's owner avatar, owner and name in Material cards
+- One-click clear button on the search box
 
-## Build
+## How the search works
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+The search box feeds an RxJS `Subject`. The stream waits 500 ms after the last keystroke, skips repeated and empty terms, and uses `switchMap` so only the latest request's results are shown.
 
-## Running unit tests
+```mermaid
+flowchart LR
+    K["Keystrokes"] --> S["Subject"]
+    S --> D["debounceTime(500)"]
+    D --> U["distinctUntilChanged"]
+    U --> F["filter(non-empty)"]
+    F --> SW["switchMap"]
+    SW --> API["GitHubService<br/>api.github.com/search/repositories"]
+    API --> V["async pipe<br/>Material cards"]
+```
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+## Getting started
 
-## Running end-to-end tests
+```bash
+git clone https://github.com/koolgokul22/github-repo-search.git
+cd github-repo-search
+npm install
+npx ng serve                    # http://localhost:4200
+```
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+## Project structure
 
-## Further help
+```
+src/app/
+  app.component.*        search box, RxJS pipeline, results
+  github.service.ts      GitHub Search API call
+src/common-material/     shared Angular Material module
+```
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+## Notes
+
+The GitHub Search API allows a limited number of unauthenticated requests per minute, so very fast searching can hit its rate limit.
