@@ -2,6 +2,7 @@
 
 **An Angular app that searches GitHub repositories as you type, sorted by stars, using RxJS to debounce input and cancel stale requests.**
 
+[![CI](https://github.com/koolgokul22/github-repo-search/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/koolgokul22/github-repo-search/actions/workflows/ci.yml)
 ![Angular](https://img.shields.io/badge/Angular_14-DD0031?logo=angular&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
 ![RxJS](https://img.shields.io/badge/RxJS-B7178C?logo=reactivex&logoColor=white)
@@ -38,6 +39,14 @@ cd github-repo-search
 npm install
 npx ng serve                    # http://localhost:4200
 ```
+
+## Tests
+
+```bash
+npx ng test --watch=false        # Karma + Jasmine, needs Chrome
+```
+
+The specs cover the GitHub service (request URL, empty first result, items from the response) and the search box (500 ms debounce, only the last word typed is searched, empty input is ignored, one card per repository). GitHub Actions builds the app and runs them on every push and pull request.
 
 ## Project structure
 
